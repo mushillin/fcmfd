@@ -7,42 +7,29 @@
 compute_xie_beni_index(fuzzy_data, U, prototypes, wc, ws, m = 2)
 }
 \arguments{
-\item{fuzzy_data}{List of triangular fuzzy numbers
-representing the dataset.}
+\item{fuzzy_data}{List of TFN matrices.}
 
-\item{U}{Membership matrix (n x k).}
+\item{U}{Membership matrix.}
 
 \item{prototypes}{List of cluster prototypes.}
 
-\item{wc}{Modal weight.}
+\item{wc}{Weight associated with modal values.}
 
-\item{ws}{Spread weight.}
+\item{ws}{Weight associated with spread values.}
 
-\item{m}{Fuzzifier parameter.}
+\item{m}{Numeric. Fuzzifier parameter (default = 2).}
 }
 \value{
-Numeric value representing the
-Xie-Beni index.
+Numeric value corresponding to the
+Xie-Beni validity index. Returns \code{Inf} when two
+prototypes are (nearly) coincident, which flags a
+degenerate partition. Two prototypes are considered
+coincident when their squared fuzzy distance is below
+\code{1e-6} or below \code{1e-4} times the largest
+squared fuzzy distance between any pair of prototypes.
 }
 \description{
 Computes the Xie-Beni (XB) index used to evaluate
 the compactness and separation of fuzzy clusters.
-}
-\details{
-The Xie-Beni index is defined as:
-
-\deqn{
-XB =
-\frac{
-\sum_{i=1}^{n}
-\sum_{g=1}^{k}
-u_{ig}^{m} d^{2}(x_i, h_g)
-}{
-n \min_{g \ne g'}
-d^{2}(h_g, h_{g'})
-}
-}
-
-Lower values indicate better clustering performance.
 }
 \keyword{internal}

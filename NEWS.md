@@ -1,16 +1,45 @@
-# fcmfd 0.1.2
+# fcmfd 0.2.0
 
-* Added a global view mode (`view = "global"`) to `plot_prototypes()` to visualize all cluster prototypes combined in a single plot.
-* Renamed `cluster_quality()` to `membership_quality()` to better reflect its focus on auditing fuzzy membership matrices.
-* Added a logical `show_title` parameter to all plotting functions to programmatically control title visibility.
-* Added the `students_wellbeing` real-world dataset to provide authentic examples for fuzzy clustering applications.
-* Explicitly documented all features in the `sim_likert7` dataset to resolve code-documentation consistency (codoc) warnings.
+## Changes affecting results
 
-# fcmfd 0.1.1
+* The weighted fuzzy distance is now computed on the left and right spreads
+  (c - l and r - c) of each TFN, following the formulation of D'Urso et al.
+  (2016). Previously it was computed on the lower and upper bounds (l, r).
+  Memberships, adaptive weights (wc, ws), objective values and Xie-Beni
+  values differ from those of earlier versions. Prototypes are still
+  reported as (l, c, r).
+* With constant spreads (e.g. the default symmetric dictionary away from the
+  scale bounds) the spread term is almost null, so the weights are
+  wc = ws = 0.5 and the method behaves essentially as classical fuzzy
+  c-means on the centers. Informative weights require spreads that vary
+  across observations (e.g. asymmetric dictionaries).
 
-* Improved comprehensive function documentation, detailing help files and clarifying parameter/argument descriptions for users.
+## New behaviour
 
-# fcmfd 0.1.0
+* New argument `n_init` (default 10): for each candidate number of clusters,
+  the algorithm is run from `n_init` random initializations of the
+  membership matrix and the solution with the smallest objective function is
+  retained, which reduces the risk of local minima.
+* New argument `seed`: optional integer that initializes the random number
+  generator for reproducible results. With `seed = NULL` the current random
+  state is used.
+* The Xie-Beni index returns `Inf` when two prototypes are (nearly)
+  coincident: when their squared fuzzy distance is below 1e-6 or below 1e-4
+  times the largest squared distance between any pair of prototypes.
+* `fcmTFN()` now returns `converged`, and a warning is issued if the maximum
+  number of iterations is reached without convergence.
+* `summary()` reports convergence and labels degenerate values of k.
+* `plot_xb()` handles `Inf` values, marking them at the top of the plot.
+* The Xie-Beni index treats prototypes as coincident when their squared
+  fuzzy distance is below 1e-6.
 
-* Initial CRAN submission.
+## Other changes
+
+* Extensive input validation in the internal functions, and a new unit test
+  suite (testthat) covering exported and internal functions.
+* New internal function `compute_objective()`.
+
+## Documentation
+
+* Added D'Urso et al. (2016) to the references.
 

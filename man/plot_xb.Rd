@@ -9,10 +9,11 @@ plot_xb(object, mark_optimal = TRUE, type = "b", show_title = TRUE, ...)
 \arguments{
 \item{object}{An object of class "fcmTFN".}
 
-\item{mark_optimal}{Logical. Whether to highlight the optimal k.}
+\item{mark_optimal}{Logical. If TRUE (default),
+highlights the selected optimal number of clusters.}
 
-\item{type}{Character string indicating the plotting style
-(default = "b").}
+\item{type}{Character string indicating the plotting
+style (see graphics::plot).}
 
 \item{show_title}{Logical. If TRUE (default),
 displays the plot title.}
@@ -25,4 +26,7 @@ Invisibly returns NULL.
 \description{
 Plots the Xie-Beni validity index
 across candidate numbers of clusters.
+Values of k whose solution is degenerate
+(Xie-Beni = Inf, coincident prototypes) are
+marked with a cross at the top of the plot.
 }

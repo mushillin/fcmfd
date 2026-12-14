@@ -7,22 +7,26 @@
 build_dictionary(type, option, dictionary = NULL)
 }
 \arguments{
-\item{type}{Character. Dictionary type ("symmetric" or "asymmetric").}
+\item{type}{Character. Dictionary type.
+Either "symmetric" or "asymmetric".}
 
-\item{option}{Character. Scale option ("A", "B", "C", or "D").}
+\item{option}{Character. Scale option
+("A", "B", "C", or "D").}
 
-\item{dictionary}{Optional matrix for asymmetric dictionaries.}
+\item{dictionary}{Optional numeric matrix defining an
+asymmetric fuzzy dictionary.}
 }
 \value{
-A list representing the fuzzy dictionary.
+A named list containing triangular fuzzy numbers.
 }
 \description{
-Constructs a fuzzy dictionary based on the selected
+Constructs a fuzzy dictionary according to the selected
 scale type (symmetric or asymmetric).
 }
 \details{
-For symmetric dictionaries, predefined TFN structures
-are generated. For asymmetric dictionaries, user-defined
-matrices are validated and converted to list format.
+For symmetric dictionaries, predefined triangular fuzzy
+numbers (TFNs) are returned. For asymmetric dictionaries,
+the supplied matrix is validated and converted into the
+internal list representation.
 }
 \keyword{internal}

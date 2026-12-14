@@ -1,20 +1,23 @@
 #' Plot Cluster Prototypes
 #'
 #' Visualizes cluster prototypes as interval plots
-#' using triangular fuzzy numbers (l, c, r).
+#' using triangular fuzzy numbers (TFNs).
 #'
 #' @importFrom graphics axis box legend par plot points segments
 #'
 #' @param object An object of class "fcmTFN".
-#' @param cluster Integer cluster to plot when
-#'   view = "single".
-#' @param view Character string indicating the
-#'   visualization mode. Either "single" or "global".
-#' @param use_var_names Logical.
-#' @param var_names Optional character vector of variable names.
+#' @param cluster Integer specifying the cluster to plot
+#' when \code{view = "single"}.
+#' @param view Character string indicating the visualization
+#' mode. Either \code{"single"} or \code{"global"}.
+#' @param use_var_names Logical. If TRUE, custom variable
+#' names are displayed.
+#' @param var_names Optional character vector containing
+#' variable names.
 #' @param show_title Logical. If TRUE (default),
-#'   displays the plot title.
-#' @param ... Additional graphical parameters.
+#' displays the plot title.
+#' @param ... Additional graphical arguments passed to
+#' \code{plot()}.
 #'
 #' @return Invisibly returns NULL.
 #'
@@ -36,28 +39,137 @@ plot_prototypes <- function(
 
   if (!inherits(object, "fcmTFN")) {
 
-    stop("object must be of class 'fcmTFN'.")
+    stop(
+      "Argument 'object' must be of class 'fcmTFN'."
+    )
+
+  }
+
+  if (is.null(object$prototypes)) {
+
+    stop(
+      "Prototypes not found in object."
+    )
+
+  }
+
+  if (!is.list(object$prototypes)) {
+
+    stop(
+      "Prototypes must be stored as a list."
+    )
+
+  }
+
+  if (length(object$prototypes) == 0) {
+
+    stop(
+      "No prototypes available."
+    )
+
+  }
+
+  prototypes <- object$prototypes
+
+  # --------------------------------
+  # Validate arguments
+  # --------------------------------
+
+  if (!is.logical(show_title) ||
+      length(show_title) != 1 ||
+      is.na(show_title)) {
+
+    stop(
+      "Argument 'show_title' must be a single logical value."
+    )
+
+  }
+
+  if (!is.logical(use_var_names) ||
+      length(use_var_names) != 1 ||
+      is.na(use_var_names)) {
+
+    stop(
+      "Argument 'use_var_names' must be a single logical value."
+    )
+
+  }
+
+  if (!is.numeric(cluster) ||
+      length(cluster) != 1 ||
+      is.na(cluster)) {
+
+    stop(
+      "Argument 'cluster' must be a single numeric value."
+    )
 
   }
 
   view <- match.arg(view)
 
-  prototypes <- object$prototypes
+  # --------------------------------
+  # Validate prototypes
+  # --------------------------------
+
+  p <- NULL
+
+  for (g in seq_along(prototypes)) {
+
+    proto <- prototypes[[g]]
+
+    if (!is.matrix(proto)) {
+
+      stop(
+        "Each prototype must be a matrix."
+      )
+
+    }
+
+    if (ncol(proto) != 3) {
+
+      stop(
+        "Each prototype must contain three columns (l, c, r)."
+      )
+
+    }
+
+    if (any(!is.finite(proto))) {
+
+      stop(
+        "Prototype contains non-finite values."
+      )
+
+    }
+
+    if (is.null(p)) {
+
+      p <- nrow(proto)
+
+    } else if (nrow(proto) != p) {
+
+      stop(
+        "All prototypes must have the same number of variables."
+      )
+
+    }
+
+  }
 
   k <- length(prototypes)
-
-  p <- nrow(prototypes[[1]])
 
   # --------------------------------
   # Validate cluster
   # --------------------------------
 
-  if (
-    view == "single" &&
-    (cluster < 1 || cluster > k)
-  ) {
+  if (view == "single") {
 
-    stop("Invalid cluster index.")
+    if (cluster < 1 || cluster > k) {
+
+      stop(
+        "Invalid cluster index."
+      )
+
+    }
 
   }
 
@@ -69,13 +181,25 @@ plot_prototypes <- function(
 
     if (is.null(var_names)) {
 
-      stop("Provide var_names.")
+      stop(
+        "Provide 'var_names' when use_var_names = TRUE."
+      )
+
+    }
+
+    if (!is.character(var_names)) {
+
+      stop(
+        "'var_names' must be a character vector."
+      )
 
     }
 
     if (length(var_names) != p) {
 
-      stop("Incorrect number of variable names.")
+      stop(
+        "Length of 'var_names' must match the number of variables."
+      )
 
     }
 
@@ -97,25 +221,15 @@ plot_prototypes <- function(
 
   if (view == "single") {
 
-    # --------------------------------
-    # Prepare data
-    # --------------------------------
-
     proto <- prototypes[[cluster]]
 
-    xmin <- min(proto[, 1])
+    xmin <- min(proto[,1])
 
-    xmax <- max(proto[, 3])
+    xmax <- max(proto[,3])
 
     range_width <- xmax - xmin
 
-    margin <- 0.05 * range_width
-
-    if (range_width == 0) {
-
-      margin <- 0.5
-
-    }
+    margin <- if (range_width == 0) 0.5 else 0.05 * range_width
 
     x_limits <- c(
 
@@ -125,20 +239,12 @@ plot_prototypes <- function(
 
     )
 
-    # --------------------------------
-    # Title and margins
-    # --------------------------------
-
     plot_title <- if (show_title) {
 
       paste(
-
         "Cluster",
-
         cluster,
-
         "Prototype"
-
       )
 
     } else {
@@ -151,17 +257,17 @@ plot_prototypes <- function(
 
     op <- par(
 
-      mar = c(5, 4, top_margin, 2) + 0.1
+      mar = c(5,4,top_margin,2) + 0.1
 
     )
 
     on.exit(
-      par(op)
-    )
 
-    # --------------------------------
-    # Plot
-    # --------------------------------
+      par(op),
+
+      add = TRUE
+
+    )
 
     plot(
 
@@ -169,7 +275,7 @@ plot_prototypes <- function(
 
       xlim = x_limits,
 
-      ylim = c(1, p),
+      ylim = c(1,p),
 
       xlab = "TFN values",
 
@@ -195,24 +301,16 @@ plot_prototypes <- function(
 
     )
 
-    # --------------------------------
-    # Cluster prototype
-    # --------------------------------
-
     for (j in seq_len(p)) {
-
-      l <- proto[j, 1]
-
-      c <- proto[j, 2]
-
-      r <- proto[j, 3]
 
       segments(
 
-        l,
+        proto[j,1],
+
         j,
 
-        r,
+        proto[j,3],
+
         j,
 
         lwd = 2
@@ -221,7 +319,8 @@ plot_prototypes <- function(
 
       points(
 
-        c,
+        proto[j,2],
+
         j,
 
         pch = 19
@@ -233,7 +332,9 @@ plot_prototypes <- function(
     box()
 
     return(
+
       invisible(NULL)
+
     )
 
   }
@@ -241,28 +342,22 @@ plot_prototypes <- function(
   # =================================
   # GLOBAL VIEW
   # =================================
-  # --------------------------------
-  # Prepare data
-  # --------------------------------
 
   all_proto <- do.call(
+
     rbind,
+
     prototypes
+
   )
 
-  xmin <- min(all_proto[, 1])
+  xmin <- min(all_proto[,1])
 
-  xmax <- max(all_proto[, 3])
+  xmax <- max(all_proto[,3])
 
   range_width <- xmax - xmin
 
-  margin <- 0.05 * range_width
-
-  if (range_width == 0) {
-
-    margin <- 0.5
-
-  }
+  margin <- if (range_width == 0) 0.5 else 0.05 * range_width
 
   x_limits <- c(
 
@@ -293,10 +388,6 @@ plot_prototypes <- function(
 
   )
 
-  # --------------------------------
-  # Title and margins
-  # --------------------------------
-
   plot_title <- if (show_title) {
 
     "Cluster Prototypes"
@@ -311,19 +402,19 @@ plot_prototypes <- function(
 
   op <- par(
 
-    mar = c(5, 4, top_margin, 8) + 0.1,
+    mar = c(5,4,top_margin,8) + 0.1,
 
     xpd = TRUE
 
   )
 
   on.exit(
-    par(op)
-  )
 
-  # --------------------------------
-  # Plot
-  # --------------------------------
+    par(op),
+
+    add = TRUE
+
+  )
 
   plot(
 
@@ -331,7 +422,7 @@ plot_prototypes <- function(
 
     xlim = x_limits,
 
-    ylim = c(1, p),
+    ylim = c(1,p),
 
     xlab = "TFN values",
 
@@ -357,28 +448,20 @@ plot_prototypes <- function(
 
   )
 
-  # --------------------------------
-  # Cluster prototypes
-  # --------------------------------
-
   for (g in seq_len(k)) {
 
     proto <- prototypes[[g]]
 
     for (j in seq_len(p)) {
 
-      l <- proto[j, 1]
-
-      c <- proto[j, 2]
-
-      r <- proto[j, 3]
-
       segments(
 
-        l,
+        proto[j,1],
+
         j,
 
-        r,
+        proto[j,3],
+
         j,
 
         lwd = 2,
@@ -389,7 +472,8 @@ plot_prototypes <- function(
 
       points(
 
-        c,
+        proto[j,2],
+
         j,
 
         pch = 19,
@@ -401,10 +485,6 @@ plot_prototypes <- function(
     }
 
   }
-
-  # --------------------------------
-  # Legend outside plotting region
-  # --------------------------------
 
   usr <- par("usr")
 
@@ -444,6 +524,10 @@ plot_prototypes <- function(
 
   box()
 
-  invisible(NULL)
+  return(
+
+    invisible(NULL)
+
+  )
 
 }

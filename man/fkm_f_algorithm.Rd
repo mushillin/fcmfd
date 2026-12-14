@@ -2,26 +2,38 @@
 % Please edit documentation in R/fkm_f_algorithm.R
 \name{fkm_f_algorithm}
 \alias{fkm_f_algorithm}
-\title{Fuzzy K-Means for TFN Data}
+\title{Fuzzy K-Means for Triangular Fuzzy Numbers}
 \usage{
-fkm_f_algorithm(fuzzy_data, k, m = 2, epsilon = 1e-06, max_iter = 1000)
+fkm_f_algorithm(
+  fuzzy_data,
+  k,
+  m = 2,
+  epsilon = 1e-06,
+  max_iter = 1000,
+  n_init = 10,
+  seed = NULL
+)
 }
 \arguments{
-\item{fuzzy_data}{List of TFN matrices.}
+\item{fuzzy_data}{A non-empty list of triangular fuzzy observations.}
 
-\item{k}{Number of clusters.}
+\item{k}{Integer. Number of clusters.}
 
-\item{m}{Fuzzifier parameter.}
+\item{m}{Numeric. Fuzzifier parameter. Must be greater than 1.}
 
-\item{epsilon}{Convergence tolerance.}
+\item{epsilon}{Numeric. Convergence tolerance.}
 
-\item{max_iter}{Maximum iterations.}
+\item{max_iter}{Integer. Maximum number of iterations.}
+
+\item{n_init}{Integer. Number of random initializations.}
+
+\item{seed}{Optional numeric value used to initialize the RNG.}
 }
 \value{
-List containing clustering results.
+A list containing the best clustering solution.
 }
 \description{
-Core iterative algorithm for fuzzy clustering
-using triangular fuzzy numbers.
+Core implementation of the Fuzzy K-Means for Fuzzy Data (FkM-F)
+algorithm using triangular fuzzy numbers (TFNs).
 }
 \keyword{internal}

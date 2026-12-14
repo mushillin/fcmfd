@@ -1,20 +1,22 @@
 #' Prototype Results
 #'
-#' Returns cluster prototypes either as a flat matrix
-#' or as a list of tables containing l, c, r values
+#' Returns cluster prototypes either as a flat data frame
+#' or as a list of tables containing l, c and r values
 #' for each variable.
 #'
 #' @param object An object of class "fcmTFN".
-#' @param use_var_names Logical.
-#' @param var_names Optional variable names.
-#' @param format Character string indicating the output format:
-#'   "flat" (default) returns the original matrix representation,
-#'   while "table" returns one table per cluster.
+#' @param use_var_names Logical. If TRUE, variable names
+#' are taken from `var_names`.
+#' @param var_names Optional character vector of variable names.
+#' @param format Character string specifying the output
+#' format. Either "flat" (default) or "table".
 #'
 #' @return
-#' If format = "flat", a data.frame containing prototype values.
+#' If format = "flat", a data.frame containing all
+#' prototype values.
 #'
-#' If format = "table", a named list of data.frames, one for each cluster.
+#' If format = "table", a named list of data.frames,
+#' one for each cluster.
 #'
 #' @export
 
@@ -25,6 +27,10 @@ prototype_results <- function(
     format = c("flat", "table")
 ) {
 
+  # --------------------------------
+  # Validate format
+  # --------------------------------
+
   format <- match.arg(format)
 
   # --------------------------------
@@ -33,43 +39,158 @@ prototype_results <- function(
 
   if (!inherits(object, "fcmTFN")) {
 
-    stop("object must be of class 'fcmTFN'")
-
-  }
-
-  if (is.null(object$prototypes)) {
-
-    stop("Prototypes not found in object.")
+    stop(
+      "Argument 'object' must be an object of class 'fcmTFN'."
+    )
 
   }
 
   prototypes <- object$prototypes
 
-  k <- length(prototypes)
+  if (is.null(prototypes)) {
 
-  p <- nrow(prototypes[[1]])
+    stop(
+      "Cluster prototypes were not found."
+    )
 
-  if (ncol(prototypes[[1]]) != 3) {
+  }
 
-    stop("Prototypes must have 3 columns (l, c, r).")
+  if (
+    !is.list(prototypes) ||
+    length(prototypes) == 0
+  ) {
+
+    stop(
+      "Cluster prototypes must be a non-empty list."
+    )
 
   }
 
   # --------------------------------
-  # Variable names
+  # Validate use_var_names
+  # --------------------------------
+
+  if (
+    !is.logical(use_var_names) ||
+    length(use_var_names) != 1 ||
+    is.na(use_var_names)
+  ) {
+
+    stop(
+      "'use_var_names' must be TRUE or FALSE."
+    )
+
+  }
+
+  # --------------------------------
+  # Validate first prototype
+  # --------------------------------
+
+  first_proto <- prototypes[[1]]
+
+  if (!is.matrix(first_proto)) {
+
+    stop(
+      "Each prototype must be a matrix."
+    )
+
+  }
+
+  if (
+    nrow(first_proto) == 0 ||
+    ncol(first_proto) == 0
+  ) {
+
+    stop(
+      "Prototype matrices cannot be empty."
+    )
+
+  }
+
+  if (ncol(first_proto) != 3) {
+
+    stop(
+      "Each prototype must contain exactly three columns (l, c, r)."
+    )
+
+  }
+
+  if (any(!is.finite(first_proto))) {
+
+    stop(
+      "Prototype matrices contain non-finite values."
+    )
+
+  }
+
+  p <- nrow(first_proto)
+
+  # --------------------------------
+  # Validate all prototypes
+  # --------------------------------
+
+  for (g in seq_along(prototypes)) {
+
+    proto <- prototypes[[g]]
+
+    if (!is.matrix(proto)) {
+
+      stop(
+        "Each prototype must be a matrix."
+      )
+
+    }
+
+    if (!identical(dim(proto), dim(first_proto))) {
+
+      stop(
+        "All prototype matrices must have identical dimensions."
+      )
+
+    }
+
+    if (any(!is.finite(proto))) {
+
+      stop(
+        "Prototype matrices contain non-finite values."
+      )
+
+    }
+
+  }
+
+  k <- length(prototypes)
+
+  # --------------------------------
+  # Validate / generate variable names
   # --------------------------------
 
   if (use_var_names) {
 
     if (is.null(var_names)) {
 
-      stop("Provide var_names when use_var_names = TRUE")
+      stop(
+        "Argument 'var_names' must be supplied when use_var_names = TRUE."
+      )
 
     }
 
-    if (length(var_names) != p) {
+    if (
+      !is.character(var_names) ||
+      length(var_names) != p
+    ) {
 
-      stop("Length of var_names must match number of variables.")
+      stop(
+        "'var_names' must be a character vector with one name per variable."
+      )
+
+    }
+
+    if (anyNA(var_names) || any(!nzchar(var_names))) {
+
+      stop(
+        "'var_names' must contain non-empty, non-missing names."
+      )
 
     }
 
@@ -83,7 +204,7 @@ prototype_results <- function(
   }
 
   # --------------------------------
-  # Flat format (original behavior)
+  # Flat representation
   # --------------------------------
 
   proto_mat <- matrix(
@@ -94,21 +215,9 @@ prototype_results <- function(
 
   for (g in seq_len(k)) {
 
-    proto <- prototypes[[g]]
-
-    if (!is.matrix(proto)) {
-
-      stop("Each prototype must be a matrix.")
-
-    }
-
-    if (nrow(proto) != p) {
-
-      stop("Prototype dimension mismatch.")
-
-    }
-
-    proto_mat[, g] <- as.vector(proto)
+    proto_mat[, g] <- as.vector(
+      prototypes[[g]]
+    )
 
   }
 
@@ -117,72 +226,66 @@ prototype_results <- function(
     seq_len(k)
   )
 
-  row_names <- character(p * 3)
+  row_names <- rep(
+    paste0(var_names, "_"),
+    each = 3
+  )
 
-  idx <- 1
-
-  for (j in seq_len(p)) {
-
-    row_names[idx]     <- paste0(var_names[j], "_l")
-    row_names[idx + 1] <- paste0(var_names[j], "_c")
-    row_names[idx + 2] <- paste0(var_names[j], "_r")
-
-    idx <- idx + 3
-
-  }
+  row_names <- paste0(
+    row_names,
+    rep(
+      c("l", "c", "r"),
+      times = p
+    )
+  )
 
   rownames(proto_mat) <- row_names
-
-  # --------------------------------
-  # Return flat format
-  # --------------------------------
 
   if (format == "flat") {
 
     return(
       round(
         as.data.frame(proto_mat),
-        digits = 3
+        3
       )
     )
 
   }
 
   # --------------------------------
-  # Return table format
+  # Table representation
   # --------------------------------
 
-  proto_tables <- vector(
-    mode = "list",
-    length = k
+  proto_tables <- lapply(
+
+    prototypes,
+
+    function(proto) {
+
+      tbl <- round(
+        as.data.frame(proto),
+        3
+      )
+
+      colnames(tbl) <- c(
+        "l",
+        "c",
+        "r"
+      )
+
+      rownames(tbl) <- var_names
+
+      tbl
+
+    }
+
   )
-
-  for (g in seq_len(k)) {
-
-    proto_table <- round(
-      as.data.frame(
-        prototypes[[g]]
-      ),
-      digits = 3
-    )
-
-    colnames(proto_table) <- c(
-      "l",
-      "c",
-      "r"
-    )
-
-    rownames(proto_table) <- var_names
-
-    proto_tables[[g]] <- proto_table
-
-  }
 
   names(proto_tables) <- paste0(
     "Cluster_",
     seq_len(k)
   )
 
-  return(proto_tables)
+  proto_tables
 
 }

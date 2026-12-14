@@ -10,19 +10,25 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
 )
 
 library(fcmfd)
-
-set.seed(123)
 ```
 
 # Introduction
 
-The **fcmTFN** function extends the fuzzy c-means algorithm to handle ordinal data through a triangular fuzzy number (TFN) representation.
+The **fcmTFN** function extends the fuzzy c-means algorithm to handle ordinal
+data through a triangular fuzzy number (TFN) representation. The number of
+clusters is selected automatically with the Xie-Beni validity index, among the
+candidate values supplied in `k_values`.
 
-# Example Dataset
+# Example dataset
+
+`sim_likert7` contains 300 simulated responses to 12 seven-point Likert items,
+generated from three groups of 100 respondents each.
 
 ```{r}
 data(sim_likert7)
@@ -30,19 +36,40 @@ data(sim_likert7)
 head(sim_likert7)
 ```
 
-# Running the Clustering Algorithm
+To keep this vignette fast, the examples below use a small subset of 45
+respondents (15 from each simulated group). The code for the full dataset is
+shown at the end and is not evaluated here.
+
+```{r}
+small <- sim_likert7[c(1:15, 101:115, 201:215), ]
+dim(small)
+```
+
+# Running the clustering algorithm
+
+Crisp values are converted to TFNs with the default symmetric scheme (the
+reported value is the center, and the bounds are one scale unit away,
+truncated at the limits of the scale). Use `seed` for reproducible results and
+`n_init` to set the number of random initializations per candidate `k`.
 
 ```{r}
 result <- fcmTFN(
-  data = sim_likert7,
+  data = small,
   option = "B",
-  k_values = 2:6
+  k_values = 2:4,
+  n_init = 2,
+  seed = 123,
+  verbose = FALSE
 )
 
 summary(result)
 ```
 
-# Cluster Assignment
+A value of `Inf` in the Xie-Beni index marks a degenerate partition, in which
+two or more prototypes coincide. Such values of `k` are excluded from the
+selection.
+
+# Cluster assignment
 
 ```{r}
 clusters <- cluster_assignment(result)
@@ -50,13 +77,13 @@ clusters <- cluster_assignment(result)
 table(clusters)
 ```
 
-# Cluster Quality
+# Membership quality
 
 ```{r}
-
+membership_quality(result)
 ```
 
-# Prototype Interpretation
+# Prototype interpretation
 
 ```{r}
 prototype_results(result, format = "table")
@@ -66,12 +93,31 @@ prototype_results(result, format = "table")
 plot_prototypes(result, view = "global")
 ```
 
-# Xie-Beni Index Visualization
+# Xie-Beni index visualization
 
 ```{r}
 plot_xb(result)
 ```
 
+# Full dataset
+
+The same workflow applies to the complete dataset. This call evaluates five
+values of `k` with ten random initializations each, so it takes several
+minutes and is not run in this vignette.
+
+```{r, eval = FALSE}
+result_full <- fcmTFN(
+  data = sim_likert7,
+  option = "B",
+  k_values = 2:6,
+  n_init = 10,
+  seed = 123
+)
+
+summary(result_full)
+```
+
 # Conclusion
 
-This vignette demonstrated the basic workflow for fuzzy clustering of ordinal data using the **fcmTFN** function from the fcmfd package.
+This vignette demonstrated the basic workflow for fuzzy clustering of ordinal
+data using the **fcmTFN** function from the fcmfd package.

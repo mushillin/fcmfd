@@ -13,31 +13,59 @@ fcmTFN(
   m = 2,
   epsilon = 1e-06,
   max_iter = 1000,
+  n_init = 10,
+  seed = NULL,
   verbose = TRUE
 )
 }
 \arguments{
-\item{data}{A data.frame or matrix containing ordinal Likert-type responses. Rows represent observations (respondents) and columns represent variables (items or dimensions). All values must be integers within the range defined by the selected scale option.}
+\item{data}{A data.frame or matrix containing ordinal
+Likert-type responses.}
 
-\item{type}{A character string specifying the type of fuzzy dictionary to use. Must be one of "symmetric" for predefined symmetric triangular fuzzy numbers, or "asymmetric" for a user-defined custom dictionary. Defaults to "symmetric".}
+\item{type}{Character string specifying the fuzzy
+dictionary type ("symmetric" or "asymmetric").}
 
-\item{option}{A character string indicating the Likert scale option. Must be one of "A" (5-point scale, 1–5), "B" (7-point scale, 1–7), "C" (10-point scale, 1–10), or "D" (11-point scale, 0–10). Defaults to "B".}
+\item{option}{Character string specifying the Likert
+scale option ("A", "B", "C", or "D").}
 
-\item{dictionary}{An optional numeric matrix with 3 columns (l, c, r) representing the lower bound, modal value, and upper bound of each triangular fuzzy number. Required when type = "asymmetric"; ignored when type = "symmetric". Defaults to NULL.}
+\item{dictionary}{Optional custom fuzzy dictionary.}
 
-\item{k_values}{A numeric vector specifying the candidate numbers of clusters to evaluate. The algorithm runs independently for each value of k. Defaults to 2:6.}
+\item{k_values}{Numeric vector containing candidate
+numbers of clusters to be evaluated.}
 
-\item{m}{Fuzzifier parameter (m > 1) specifying the fuzzifier parameter, which controls the degree of membership overlap between clusters. Higher values produce softer partitions. Defaults to 2.}
+\item{m}{Numeric. Fuzzifier parameter (m > 1).}
 
-\item{epsilon}{A positive numeric value specifying the convergence tolerance. The algorithm stops when the change in the objective function between iterations falls below this threshold. Defaults to 1e-06.}
+\item{epsilon}{Positive numeric value specifying the
+convergence tolerance.}
 
-\item{max_iter}{A positive integer specifying the maximum number of iterations allowed per run. If convergence is not reached within this limit, a warning is issued. Defaults to 1000.}
+\item{max_iter}{Positive integer specifying the
+maximum number of iterations.}
 
-\item{verbose}{A logical value. If TRUE, progress messages are printed to the console during execution, including iteration count and convergence status for each value of k. Defaults to TRUE.}
+\item{n_init}{Positive integer specifying the number
+of random initializations performed for each candidate
+value of k. The solution with the smallest objective
+function is retained.}
+
+\item{seed}{Optional integer used to initialize the
+random number generator. If NULL, the current random
+state is used.}
+
+\item{verbose}{Logical; if TRUE, progress information
+is printed during execution.}
 }
 \value{
-An object of class
-`"fcmTFN"` and `"fcm"`.
+An object of class `"fcmTFN"` and `"fcm"`
+containing:
+\itemize{
+\item the optimal number of clusters;
+\item the membership matrix;
+\item the fuzzy cluster prototypes;
+\item the adaptive weights;
+\item the objective function value;
+\item the Xie-Beni validity index;
+\item the original and fuzzy-transformed data;
+\item whether the optimization converged.
+}
 }
 \description{
 Performs fuzzy clustering on ordinal Likert-type data
@@ -47,10 +75,23 @@ represented as triangular fuzzy numbers (TFNs).
 The function automatically determines the optimal
 number of clusters based on the Xie-Beni validity index.
 }
+\examples{
+data(sim_likert7)
+small <- sim_likert7[c(1:10, 201:210), ]
+res <- fcmTFN(small, option = "B", k_values = 2, n_init = 1,
+              seed = 123, verbose = FALSE)
+summary(res)
+
+}
 \references{
 Coppi, R., D'Urso, P., & Giordani, P. (2012).
 Fuzzy and possibilistic clustering for fuzzy data.
 <doi:10.1016/j.csda.2010.09.013>
+
+D'Urso, P., Disegna, M., Massari, R., & Osti, L. (2016).
+Fuzzy segmentation of postmodern tourists.
+Tourism Management, 55, 297-308.
+<doi:10.1016/j.tourman.2016.03.018>
 
 Xie, X. L., & Beni, G. (1991).
 A validity measure for fuzzy clustering.

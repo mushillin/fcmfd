@@ -1,9 +1,11 @@
-inst/doc
-/doc/
-/Meta/
 .Rproj.user
 .Rhistory
 .RData
-.httr-oauth
-.DS_Store
-.quarto
+.Ruserdata
+doc
+Meta
+*.Rcheck/
+*.tar.gz
+tests/testthat/_problems/
+/doc/
+/Meta/

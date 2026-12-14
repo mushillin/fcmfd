@@ -4,12 +4,16 @@
 \alias{initialize_U}
 \title{Initialize Membership Matrix}
 \usage{
-initialize_U(n, k)
+initialize_U(n, k, seed = NULL)
 }
 \arguments{
 \item{n}{Integer. Number of observations.}
 
 \item{k}{Integer. Number of clusters.}
+
+\item{seed}{Optional integer used to initialize
+the random number generator. If NULL,
+the current random state is used.}
 }
 \value{
 A numeric matrix of size n × k representing
@@ -17,7 +21,7 @@ initial membership degrees.
 }
 \description{
 Generates an initial fuzzy membership matrix (U)
-with random values and normalizes each row so
-that memberships sum to 1.
+with random values and normalizes each row so that
+memberships sum to one.
 }
 \keyword{internal}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/summary_fcmTFN.R
 \name{summary.fcmTFN}
 \alias{summary.fcmTFN}
-\title{Summary for fcmTFN Objects}
+\title{Summary Method for fcmTFN Objects}
 \usage{
 \method{summary}{fcmTFN}(object, ...)
 }
@@ -12,9 +12,9 @@
 \item{...}{Additional arguments (not used).}
 }
 \value{
-Prints a formatted summary of the clustering result.
+The input object, invisibly.
 }
 \description{
-Displays a summary of the Fuzzy C-Means clustering
-results for triangular fuzzy numbers.
+Displays a summary of the fitted fuzzy C-means
+clustering model for triangular fuzzy numbers.
 }

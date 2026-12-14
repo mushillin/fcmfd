@@ -7,20 +7,20 @@
 convert_matrix_to_list(matrix)
 }
 \arguments{
-\item{matrix}{A numeric matrix with columns (l, c, r).}
+\item{matrix}{A numeric matrix with three columns (l, c, r).}
 }
 \value{
-A named list containing triangular fuzzy numbers.
+A named list of triangular fuzzy numbers.
 }
 \description{
-Converts a matrix representation of triangular fuzzy numbers (TFN)
-into a named list format used internally by the system.
+Converts a matrix representation of triangular fuzzy numbers (TFNs)
+into the named list format used internally by the package.
 }
 \details{
-The input matrix must contain three columns:
+The input matrix must contain exactly three columns:
 (l, c, r), where:
-l = left spread
-c = modal value
-r = right spread
+  l = left endpoint
+  c = modal value
+  r = right endpoint
 }
 \keyword{internal}

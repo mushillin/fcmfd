@@ -14,21 +14,23 @@ prototype_results(
 \arguments{
 \item{object}{An object of class "fcmTFN".}
 
-\item{use_var_names}{Logical.}
+\item{use_var_names}{Logical. If TRUE, variable names
+are taken from `var_names`.}
 
-\item{var_names}{Optional variable names.}
+\item{var_names}{Optional character vector of variable names.}
 
-\item{format}{Character string indicating the output format:
-"flat" (default) returns the original matrix representation,
-while "table" returns one table per cluster.}
+\item{format}{Character string specifying the output
+format. Either "flat" (default) or "table".}
 }
 \value{
-If format = "flat", a data.frame containing prototype values.
+If format = "flat", a data.frame containing all
+prototype values.
 
-If format = "table", a named list of data.frames, one for each cluster.
+If format = "table", a named list of data.frames,
+one for each cluster.
 }
 \description{
-Returns cluster prototypes either as a flat matrix
-or as a list of tables containing l, c, r values
+Returns cluster prototypes either as a flat data frame
+or as a list of tables containing l, c and r values
 for each variable.
 }

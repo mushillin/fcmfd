@@ -16,35 +16,56 @@
 
 validate_data <- function(data) {
 
-  # Check argument presence
+  # --------------------------------
+  # Check argument
+  # --------------------------------
 
   if (missing(data)) {
+
     stop("Argument 'data' is required.")
+
   }
 
+  # --------------------------------
   # Check object type
+  # --------------------------------
 
-  if (!is.data.frame(data) && !is.matrix(data)) {
+  if (!is.data.frame(data) &&
+      !is.matrix(data)) {
+
     stop("'data' must be a data.frame or matrix.")
+
   }
 
+  # --------------------------------
   # Check dimensions
+  # --------------------------------
 
   if (nrow(data) == 0) {
+
     stop("'data' has zero rows.")
+
   }
 
   if (ncol(data) == 0) {
+
     stop("'data' has zero columns.")
+
   }
 
+  # --------------------------------
   # Check missing values
+  # --------------------------------
 
-  if (any(is.na(data))) {
+  if (anyNA(data)) {
+
     stop("'data' contains NA values.")
+
   }
 
-  # Return invisible TRUE (good practice)
+  # --------------------------------
+  # Success
+  # --------------------------------
 
   invisible(TRUE)
 

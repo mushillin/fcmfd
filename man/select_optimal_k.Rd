@@ -9,7 +9,9 @@ select_optimal_k(
   k_values,
   m = 2,
   epsilon = 1e-06,
-  max_iter = 100,
+  max_iter = 1000,
+  n_init = 10,
+  seed = NULL,
   verbose = TRUE
 )
 }
@@ -17,28 +19,41 @@ select_optimal_k(
 \item{fuzzy_data}{List of TFN matrices.}
 
 \item{k_values}{Numeric vector of candidate
-cluster numbers.}
+numbers of clusters.}
 
-\item{m}{Fuzzifier parameter.}
+\item{m}{Numeric. Fuzzifier parameter.}
 
-\item{epsilon}{Convergence tolerance.}
+\item{epsilon}{Positive numeric value specifying
+the convergence tolerance.}
 
-\item{max_iter}{Maximum number of iterations.}
+\item{max_iter}{Positive integer specifying the
+maximum number of iterations.}
 
-\item{verbose}{Logical; if TRUE,
-prints progress messages.}
+\item{n_init}{Positive integer specifying the
+number of random initializations for each
+candidate value of k.}
+
+\item{seed}{Optional integer used to initialize
+the random number generator. If NULL, the current
+random state is used.}
+
+\item{verbose}{Logical; if TRUE, progress
+information is printed during execution.}
 }
 \value{
 A list containing:
 \itemize{
-\item best_k Optimal number of clusters
-\item xb_values Xie-Beni values
-\item results List of clustering results
+\item best_k Optimal number of clusters.
+\item best_index Position of the optimal solution.
+\item k_values Candidate numbers of clusters evaluated.
+\item xb_values Xie-Beni index for each candidate k.
+\item results List of clustering solutions.
 }
 }
 \description{
-Runs the fuzzy clustering algorithm for
-multiple candidate values of k and selects
-the optimal one using the Xie-Beni index.
+Runs the FkM-F clustering algorithm for
+multiple candidate numbers of clusters,
+evaluates each solution using the Xie-Beni
+validity index, and selects the optimal one.
 }
 \keyword{internal}

@@ -10,8 +10,8 @@ membership(object)
 \item{object}{An object of class "fcmTFN".}
 }
 \value{
-A matrix where rows represent observations
-and columns represent clusters.
+A numeric matrix where rows represent
+observations and columns represent clusters.
 }
 \description{
 Returns the fuzzy membership matrix obtained

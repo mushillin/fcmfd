@@ -10,7 +10,8 @@ cluster_assignment(object)
 \item{object}{An object of class "fcmTFN".}
 }
 \value{
-A factor indicating cluster labels.
+An integer vector indicating the assigned
+cluster for each observation.
 }
 \description{
 Assigns each observation to the cluster

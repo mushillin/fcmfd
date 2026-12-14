@@ -14,11 +14,11 @@ check_convergence(U_old, U_new, epsilon = 1e-06)
 \item{epsilon}{Convergence tolerance.}
 }
 \value{
-Logical value indicating convergence.
+Logical indicating convergence.
 }
 \description{
 Evaluates convergence based on the
-Frobenius norm between two membership
-matrices.
+normalized Frobenius norm between two
+consecutive membership matrices.
 }
 \keyword{internal}

@@ -1,12 +1,14 @@
 #' Plot Fuzzy Dictionary
 #'
-#' Plots the triangular fuzzy numbers
-#' defining the Likert-scale dictionary.
+#' Plots the triangular fuzzy numbers defining
+#' the fuzzy dictionary associated with the
+#' selected Likert scale.
 #'
 #' @param object An object of class "fcmTFN".
 #' @param show_title Logical. If TRUE (default),
-#'   displays the plot title.
-#' @param ... Additional graphical parameters.
+#' displays the plot title.
+#' @param ... Additional graphical arguments
+#' passed to \code{plot()}.
 #'
 #' @return Invisibly returns NULL.
 #'
@@ -24,15 +26,53 @@ plot_dictionary <- function(
 
   if (!inherits(object, "fcmTFN")) {
 
-    stop("object must be of class 'fcmTFN'.")
+    stop(
+      "Argument 'object' must be of class 'fcmTFN'."
+    )
 
   }
 
   if (is.null(object$dictionary)) {
 
-    stop("Dictionary not found in object.")
+    stop(
+      "Dictionary not found in object."
+    )
 
   }
+
+  if (!is.list(object$dictionary)) {
+
+    stop(
+      "Dictionary must be stored as a list."
+    )
+
+  }
+
+  if (length(object$dictionary) == 0) {
+
+    stop(
+      "Dictionary is empty."
+    )
+
+  }
+
+  # --------------------------------
+  # Validate show_title
+  # --------------------------------
+
+  if (!is.logical(show_title) ||
+      length(show_title) != 1 ||
+      is.na(show_title)) {
+
+    stop(
+      "Argument 'show_title' must be a single logical value."
+    )
+
+  }
+
+  # --------------------------------
+  # Convert dictionary
+  # --------------------------------
 
   dic <- do.call(
     rbind,
@@ -41,11 +81,27 @@ plot_dictionary <- function(
 
   dic <- as.matrix(dic)
 
-  l_vals <- dic[, 1]
+  if (ncol(dic) != 3) {
 
-  c_vals <- dic[, 2]
+    stop(
+      "Dictionary must contain three columns (l, c, r)."
+    )
 
-  r_vals <- dic[, 3]
+  }
+
+  if (any(!is.finite(dic))) {
+
+    stop(
+      "Dictionary contains non-finite values."
+    )
+
+  }
+
+  l_vals <- dic[,1]
+
+  c_vals <- dic[,2]
+
+  r_vals <- dic[,3]
 
   n <- nrow(dic)
 
@@ -54,33 +110,45 @@ plot_dictionary <- function(
   x_max <- max(r_vals)
 
   # --------------------------------
-  # Title and margins
+  # Title
   # --------------------------------
 
-  plot_title <- if (show_title) {
+  plot_title <-
 
-    "Likert scale (modal values)"
+    if (show_title)
 
-  } else {
+      "Likert scale (modal values)"
 
-    ""
+    else
 
-  }
+      ""
 
-  top_margin <- if (show_title) 5 else 1
+  top_margin <-
+
+    if (show_title)
+
+      5
+
+    else
+
+      1
 
   op <- par(
 
-    mar = c(5, 4, top_margin, 2)
+    mar = c(5,4,top_margin,2)
 
   )
 
   on.exit(
-    par(op)
+
+    par(op),
+
+    add = TRUE
+
   )
 
   # --------------------------------
-  # Plot
+  # Empty plot
   # --------------------------------
 
   plot(
@@ -123,22 +191,16 @@ plot_dictionary <- function(
 
     side = 2,
 
-    at = c(
-      0,
-      1
-    ),
+    at = c(0,1),
 
-    labels = c(
-      "0",
-      "1"
-    ),
+    labels = c("0","1"),
 
     las = 1
 
   )
 
   # --------------------------------
-  # Triangular fuzzy numbers
+  # Draw triangles
   # --------------------------------
 
   for (i in seq_len(n)) {
@@ -205,8 +267,12 @@ plot_dictionary <- function(
     xpd = NA
   )
 
-  tick_len <- 0.05 *
+  tick_len <-
+
+    0.05 *
+
     abs(par("tcl")) *
+
     (usr[4] - usr[3])
 
   # --------------------------------
@@ -251,17 +317,11 @@ plot_dictionary <- function(
 
     "(",
 
-    round(
-      l_vals,
-      2
-    ),
+    round(l_vals,2),
 
     ", ",
 
-    round(
-      r_vals,
-      2
-    ),
+    round(r_vals,2),
 
     ")"
 
@@ -279,6 +339,10 @@ plot_dictionary <- function(
 
   )
 
-  invisible(NULL)
+  return(
+
+    invisible(NULL)
+
+  )
 
 }

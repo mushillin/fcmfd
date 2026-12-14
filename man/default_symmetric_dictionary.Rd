@@ -7,10 +7,11 @@
 default_symmetric_dictionary(option = "A")
 }
 \arguments{
-\item{option}{Character. Dictionary option ("A", "B", "C", or "D").}
+\item{option}{Character. Dictionary option
+("A", "B", "C", or "D").}
 }
 \value{
-A list containing triangular fuzzy numbers (l, c, r).
+A named list containing triangular fuzzy numbers.
 }
 \description{
 Generates predefined symmetric triangular fuzzy number (TFN)

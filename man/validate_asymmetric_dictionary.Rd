@@ -7,12 +7,13 @@
 validate_asymmetric_dictionary(matrix, option)
 }
 \arguments{
-\item{matrix}{A numeric matrix with columns (l, c, r).}
+\item{matrix}{Numeric matrix with columns (l, c, r).}
 
-\item{option}{Character. Scale option ("A", "B", "C", or "D").}
+\item{option}{Character string indicating the scale option
+("A", "B", "C", or "D").}
 }
 \value{
-Invisibly returns TRUE if validation passes.
+Invisibly returns TRUE if validation succeeds.
 }
 \description{
 Validates a user-defined asymmetric triangular fuzzy number (TFN)
@@ -20,11 +21,12 @@ dictionary to ensure structural consistency with the selected scale.
 }
 \details{
 The function verifies:
-- Object type (matrix)
-- Number of columns (l, c, r)
-- Number of rows according to selected option
-- Valid modal values
-- Logical ordering (l <= c <= r)
-- Value bounds within allowed scale limits
+- Object type
+- Numeric values
+- Number of columns
+- Number of rows
+- Modal values
+- Logical ordering
+- Allowed scale limits
 }
 \keyword{internal}

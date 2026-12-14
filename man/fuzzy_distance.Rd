@@ -7,23 +7,19 @@
 fuzzy_distance(x, h, wc, ws)
 }
 \arguments{
-\item{x}{A TFN matrix (observation).}
+\item{x}{A numeric matrix representing one observation.}
 
-\item{h}{A TFN matrix (prototype).}
+\item{h}{A numeric matrix representing one prototype.}
 
-\item{wc}{Numeric. Weight for modal component.}
+\item{wc}{Weight associated with modal values.}
 
-\item{ws}{Numeric. Weight for spread components.}
+\item{ws}{Weight associated with spread values.}
 }
 \value{
-A numeric distance value.
+A non-negative numeric value.
 }
 \description{
-Computes the distance between two triangular fuzzy
-number (TFN) matrices using weighted Euclidean distance.
-}
-\details{
-The distance accounts for differences in modal values
-and spreads, controlled by weights wc and ws.
+Computes the weighted squared Euclidean distance between
+two triangular fuzzy number (TFN) matrices.
 }
 \keyword{internal}

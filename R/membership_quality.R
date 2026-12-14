@@ -15,22 +15,19 @@
 #'   \item{cluster_summary}{
 #'   Data frame with one row per cluster containing:
 #'   \itemize{
-#'     \item Hard_Size: number of observations
-#'     primarily assigned to the cluster.
-#'     \item Avg_Membership: average membership
-#'     of those observations.
-#'     \item Avg_Margin: average difference between
-#'     the largest and second-largest memberships,
-#'     indicating the clarity of assignment.
+#'     \item Hard_Size
+#'     \item Avg_Membership
+#'     \item Avg_Margin
 #'   }}
-#'   \item{partition_coefficient}{
-#'   Global partition coefficient (PC).}
-#'   \item{partition_entropy}{
-#'   Global partition entropy (PE).}
+#'   \item{partition_coefficient}{Partition Coefficient (PC).}
+#'   \item{partition_entropy}{Partition Entropy (PE).}
 #' }
 #'
 #' @export
-membership_quality <- function(object) {
+
+membership_quality <- function(
+    object
+) {
 
   # --------------------------------
   # Validate object
@@ -38,20 +35,59 @@ membership_quality <- function(object) {
 
   if (!inherits(object, "fcmTFN")) {
 
-    stop("object must be of class 'fcmTFN'.")
+    stop(
+      "Argument 'object' must be an object of class 'fcmTFN'."
+    )
 
   }
+
+  # --------------------------------
+  # Validate membership matrix
+  # --------------------------------
 
   U <- object$U
 
   if (is.null(U)) {
 
-    stop("Membership matrix not found.")
+    stop(
+      "Membership matrix 'U' was not found."
+    )
+
+  }
+
+  if (!is.matrix(U)) {
+
+    stop(
+      "Component 'U' must be a matrix."
+    )
+
+  }
+
+  if (nrow(U) == 0 || ncol(U) == 0) {
+
+    stop(
+      "Membership matrix 'U' cannot be empty."
+    )
+
+  }
+
+  if (any(!is.finite(U))) {
+
+    stop(
+      "Membership matrix 'U' contains non-finite values."
+    )
+
+  }
+
+  if (any(abs(rowSums(U) - 1) > 1e-6)) {
+
+    warning(
+      "Some rows of the membership matrix do not sum to one."
+    )
 
   }
 
   n <- nrow(U)
-
   k <- ncol(U)
 
   # --------------------------------
@@ -65,12 +101,15 @@ membership_quality <- function(object) {
   )
 
   # --------------------------------
-  # Membership margin
+  # Membership margins
   # --------------------------------
 
   margin <- apply(
+
     U,
+
     1,
+
     function(x) {
 
       s <- sort(
@@ -81,6 +120,7 @@ membership_quality <- function(object) {
       s[1] - s[2]
 
     }
+
   )
 
   # --------------------------------
@@ -94,11 +134,13 @@ membership_quality <- function(object) {
       seq_len(k)
     ),
 
-    Hard_Size = NA_integer_,
+    Hard_Size = integer(k),
 
-    Avg_Membership = NA_real_,
+    Avg_Membership = numeric(k),
 
-    Avg_Margin = NA_real_
+    Avg_Margin = numeric(k),
+
+    row.names = NULL
 
   )
 
@@ -113,12 +155,14 @@ membership_quality <- function(object) {
     if (length(idx) > 0) {
 
       cluster_summary$Avg_Membership[g] <-
+
         round(
           mean(U[idx, g]),
           3
         )
 
       cluster_summary$Avg_Margin[g] <-
+
         round(
           mean(margin[idx]),
           3
@@ -129,38 +173,35 @@ membership_quality <- function(object) {
   }
 
   # --------------------------------
-  # Global measures
+  # Global partition measures
   # --------------------------------
 
   partition_coefficient <-
+
     round(
       sum(U^2) / n,
       3
     )
 
   partition_entropy <-
+
     round(
       -sum(U * log(U + 1e-12)) / n,
       3
     )
 
   # --------------------------------
-  # Output
+  # Return results
   # --------------------------------
 
-  result <- list(
+  list(
 
-    cluster_summary =
-      cluster_summary,
+    cluster_summary = cluster_summary,
 
-    partition_coefficient =
-      partition_coefficient,
+    partition_coefficient = partition_coefficient,
 
-    partition_entropy =
-      partition_entropy
+    partition_entropy = partition_entropy
 
   )
-
-  return(result)
 
 }

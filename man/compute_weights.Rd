@@ -13,14 +13,18 @@ compute_weights(fuzzy_data, prototypes, U, m = 2)
 
 \item{U}{Membership matrix.}
 
-\item{m}{Fuzzifier parameter.}
+\item{m}{Numeric. Fuzzifier parameter (default = 2).}
 }
 \value{
-A list with wc and ws.
+A list containing:
+\itemize{
+  \item wc Weight associated with modal values.
+  \item ws Weight associated with spread values.
+}
 }
 \description{
-Computes adaptive weights for modal (wc)
-and spread (ws) components based on
-fuzzy distances and membership degrees.
+Computes the adaptive weights associated with the
+modal and spread components according to the
+FkM-F algorithm for triangular fuzzy numbers.
 }
 \keyword{internal}

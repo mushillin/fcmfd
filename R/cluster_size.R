@@ -29,15 +29,83 @@ cluster_size <- function(object) {
 
   if (!inherits(object, "fcmTFN")) {
 
-    stop("object must be of class 'fcmTFN'.")
+    stop(
+      "Argument 'object' must be an object of class 'fcmTFN'."
+    )
 
   }
+
+  # --------------------------------
+  # Validate membership matrix
+  # --------------------------------
 
   U <- object$U
 
   if (is.null(U)) {
 
-    stop("Membership matrix not found.")
+    stop(
+      "Membership matrix 'U' was not found."
+    )
+
+  }
+
+  if (
+
+    !is.matrix(U) ||
+
+    !is.numeric(U)
+
+  ) {
+
+    stop(
+      "Component 'U' must be a numeric matrix."
+    )
+
+  }
+
+  if (
+
+    nrow(U) == 0 ||
+
+    ncol(U) == 0
+
+  ) {
+
+    stop(
+      "Membership matrix 'U' cannot be empty."
+    )
+
+  }
+
+  if (any(!is.finite(U))) {
+
+    stop(
+      "Membership matrix 'U' contains non-finite values."
+    )
+
+  }
+
+  # --------------------------------
+  # Validate partition property
+  # --------------------------------
+
+  tolerance <- sqrt(.Machine$double.eps)
+
+  row_sum <- rowSums(U)
+
+  if (
+
+    any(
+
+      abs(row_sum - 1) > tolerance
+
+    )
+
+  ) {
+
+    warning(
+      "Some rows of the membership matrix do not sum to one."
+    )
 
   }
 
@@ -45,19 +113,20 @@ cluster_size <- function(object) {
   # Hard cluster sizes
   # --------------------------------
 
-  hard_assign <- apply(
+  hard_assign <- max.col(
+
     U,
-    1,
-    which.max
+
+    ties.method = "first"
+
   )
 
-  hard_size <- as.vector(
-    table(
-      factor(
-        hard_assign,
-        levels = seq_len(ncol(U))
-      )
-    )
+  hard_size <- tabulate(
+
+    hard_assign,
+
+    nbins = ncol(U)
+
   )
 
   # --------------------------------
@@ -67,21 +136,27 @@ cluster_size <- function(object) {
   fuzzy_size <- colSums(U)
 
   # --------------------------------
-  # Output
+  # Build output
   # --------------------------------
 
   result <- data.frame(
 
     Cluster = paste0(
+
       "Cluster_",
+
       seq_len(ncol(U))
+
     ),
 
     Hard_Size = hard_size,
 
     Fuzzy_Size = round(
+
       fuzzy_size,
+
       3
+
     ),
 
     row.names = NULL
@@ -91,4 +166,3 @@ cluster_size <- function(object) {
   return(result)
 
 }
-

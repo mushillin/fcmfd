@@ -15,18 +15,12 @@ A list containing:
   \item{cluster_summary}{
   Data frame with one row per cluster containing:
   \itemize{
-    \item Hard_Size: number of observations
-    primarily assigned to the cluster.
-    \item Avg_Membership: average membership
-    of those observations.
-    \item Avg_Margin: average difference between
-    the largest and second-largest memberships,
-    indicating the clarity of assignment.
+    \item Hard_Size
+    \item Avg_Membership
+    \item Avg_Margin
   }}
-  \item{partition_coefficient}{
-  Global partition coefficient (PC).}
-  \item{partition_entropy}{
-  Global partition entropy (PE).}
+  \item{partition_coefficient}{Partition Coefficient (PC).}
+  \item{partition_entropy}{Partition Entropy (PE).}
 }
 }
 \description{

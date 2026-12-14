@@ -15,7 +15,7 @@ update_membership(fuzzy_data, prototypes, wc, ws, m = 2)
 
 \item{ws}{Spread weight.}
 
-\item{m}{Fuzzifier parameter.}
+\item{m}{Numeric. Fuzzifier parameter (default = 2).}
 }
 \value{
 Updated membership matrix U.

@@ -17,25 +17,28 @@ plot_prototypes(
 \arguments{
 \item{object}{An object of class "fcmTFN".}
 
-\item{cluster}{Integer cluster to plot when
-view = "single".}
+\item{cluster}{Integer specifying the cluster to plot
+when \code{view = "single"}.}
 
-\item{view}{Character string indicating the
-visualization mode. Either "single" or "global".}
+\item{view}{Character string indicating the visualization
+mode. Either \code{"single"} or \code{"global"}.}
 
-\item{use_var_names}{Logical.}
+\item{use_var_names}{Logical. If TRUE, custom variable
+names are displayed.}
 
-\item{var_names}{Optional character vector of variable names.}
+\item{var_names}{Optional character vector containing
+variable names.}
 
 \item{show_title}{Logical. If TRUE (default),
 displays the plot title.}
 
-\item{...}{Additional graphical parameters.}
+\item{...}{Additional graphical arguments passed to
+\code{plot()}.}
 }
 \value{
 Invisibly returns NULL.
 }
 \description{
 Visualizes cluster prototypes as interval plots
-using triangular fuzzy numbers (l, c, r).
+using triangular fuzzy numbers (TFNs).
 }

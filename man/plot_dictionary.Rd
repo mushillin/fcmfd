@@ -12,12 +12,14 @@ plot_dictionary(object, show_title = TRUE, ...)
 \item{show_title}{Logical. If TRUE (default),
 displays the plot title.}
 
-\item{...}{Additional graphical parameters.}
+\item{...}{Additional graphical arguments
+passed to \code{plot()}.}
 }
 \value{
 Invisibly returns NULL.
 }
 \description{
-Plots the triangular fuzzy numbers
-defining the Likert-scale dictionary.
+Plots the triangular fuzzy numbers defining
+the fuzzy dictionary associated with the
+selected Likert scale.
 }
