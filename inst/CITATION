@@ -1,0 +1,11 @@
+bibentry(
+  "Manual",
+  title = "fcmfd: Fuzzy C-Means for Fuzzy Data",
+  author = person("José Miguel", "Ortigas Galindo",
+                  email = "jose.ortigas@unmsm.edu.pe",
+                  comment = c(ORCID = "0009-0001-0659-081X")),
+  year = "2026",
+  note = "R package version 0.2.0",
+  doi = "10.32614/CRAN.package.fcmfd",
+  url = "https://CRAN.R-project.org/package=fcmfd"
+)
